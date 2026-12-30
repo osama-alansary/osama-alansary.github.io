@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | أسامة عمرو</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="logo" href="index.html">🌿 أسامة <span>عمرو</span></a>
+<div class="links"><a href="index.html">📚 خطة الكورس</a><a href="ranking.html">🏆 الترتيب</a><a href="exams.html">📝 الامتحانات</a><a href="admin.html" class="active">⚙️ لوحة التحكم</a></div></nav>
+<header class="hero"><h1>⚙️ لوحة التحكم</h1><p>ضيف رابط امتحان وحدد الساعة اللي يظهر فيها على الموقع، وبعدين اضغط «نشر على الموقع».</p></header>
+<main>
+
+<div class="card">
+  <h3 style="margin-bottom:10px">🔑 مفتاح النشر (مرة واحدة بس)</h3>
+  <p class="small">عشان اللوحة تنشر على GitHub، محتاجة مفتاح من حسابك:
+  افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#7fd08f">صفحة إنشاء المفتاح</a>،
+  اختار Repository access: ‏Only select repositories واختار <b>osamaamr99.github.io</b>،
+  ومن Permissions اختار Contents: ‏Read and write، وبعدين انسخ المفتاح وحطه هنا.
+  المفتاح بيتحفظ في متصفحك إنت بس ومبيتبعتش لأي حد غير GitHub.</p>
+  <label>مفتاح GitHub</label>
+  <input type="password" id="token" placeholder="github_pat_...">
+  <button class="btn ghost" onclick="saveToken()">حفظ المفتاح</button>
+  <span id="token-status" class="small"></span>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:16px">📝 إضافة رابط امتحان بمؤقّت</h3>
+  <label>اسم الامتحان</label>
+  <input id="exam-title" placeholder="مثال: امتحان نهاية المستوى الأول">
+  <label>رابط الامتحان</label>
+  <input id="exam-url" placeholder="https://..." dir="ltr" style="text-align:left">
+  <div class="row">
+    <div><label>الرابط يظهر على الموقع الساعة</label><input type="datetime-local" id="exam-show"></div>
+    <div><label>ميعاد الامتحان نفسه (اختياري)</label><input type="datetime-local" id="exam-at"></div>
+  </div>
+  <button class="btn" onclick="addExam()">➕ إضافة الامتحان</button>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:16px">الامتحانات المضافة</h3>
+  <div id="exam-list"></div>
+</div>
+
+<div class="card" style="text-align:center">
+  <button class="btn" style="font-size:19px;padding:16px 44px" onclick="publish()">🚀 نشر على الموقع</button>
+  <p class="small" id="publish-status" style="margin-top:14px">أي تعديل هنا مش هيظهر للزوار غير لما تضغط نشر.</p>
+</div>
+
+</main>
+<footer>أسامة عمرو © 2026</footer>
+<script>
+const REPO='osamaamr99/osamaamr99.github.io';
+let data={course:{},ranking:[],exams:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function init(){
+  $('token').value=localStorage.getItem('gh_token')||'';
+  if($('token').value)$('token-status').textContent='✅ المفتاح محفوظ';
+  try{const r=await fetch('data.json?t='+Date.now());if(r.ok)data=await r.json();}catch(e){}
+  data.exams=data.exams||[];
+  draw();
+}
+function saveToken(){
+  localStorage.setItem('gh_token',$('token').value.trim());
+  $('token-status').textContent='✅ اتحفظ في متصفحك';
+}
+function draw(){
+  const now=Date.now();
+  $('exam-list').innerHTML=data.exams.length?data.exams.map((x,i)=>{
+    const open=now>=new Date(x.showAt).getTime();
+    return `<div class="card item" style="margin-bottom:10px"><div>
+      <strong>📝 ${esc(x.title)}</strong><br>
+      <span class="small">${open?'✅ الرابط ظاهر دلوقتي':'🔒 هيظهر: '+new Date(x.showAt).toLocaleString('ar-EG')}</span>
+    </div><button class="btn danger" onclick="delExam(${i})">حذف</button></div>`;
+  }).join(''):'<p class="small">لسه مفيش امتحانات مضافة.</p>';
+}
+function addExam(){
+  const title=$('exam-title').value.trim(),url=$('exam-url').value.trim(),show=$('exam-show').value,at=$('exam-at').value;
+  if(!title||!url||!show){alert('اكتب اسم الامتحان والرابط وميعاد ظهوره');return;}
+  data.exams.push({title,url,showAt:new Date(show).toISOString(),examAt:at?new Date(at).toISOString():''});
+  $('exam-title').value='';$('exam-url').value='';$('exam-show').value='';$('exam-at').value='';
+  draw();
+  $('publish-status').textContent='اتضاف ✅ اضغط «نشر على الموقع» عشان يظهر للزوار في ميعاده.';
+}
+function delExam(i){data.exams.splice(i,1);draw();}
+async function publish(){
+  const token=($('token').value||'').trim();
+  if(!token){alert('حط مفتاح GitHub الأول');return;}
+  saveToken();
+  $('publish-status').textContent='جاري النشر...';
+  const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
+  try{
+    const get=await fetch(`https://api.github.com/repos/${REPO}/contents/data.json`,{headers});
+    if(!get.ok)throw new Error('مش قادر أوصل للملف، اتأكد من المفتاح وصلاحياته');
+    const cur=await get.json();
+    const content=btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2))));
+    const put=await fetch(`https://api.github.com/repos/${REPO}/contents/data.json`,{
+      method:'PUT',headers:{...headers,'Content-Type':'application/json'},
+      body:JSON.stringify({message:'تحديث بيانات الموقع من لوحة التحكم',content,sha:cur.sha,branch:'main'})
+    });
+    if(!put.ok)throw new Error('النشر فشل، اتأكد إن المفتاح له صلاحية Contents: Read and write');
+    $('publish-status').textContent='✅ اتنشر! الموقع هيتحدث خلال دقيقة، وكل رابط هيظهر في ميعاده بالظبط.';
+  }catch(e){$('publish-status').textContent='❌ '+e.message;}
+}
+init();
+</script>
+</body>
+</html>
