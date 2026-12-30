@@ -7,15 +7,24 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><a class="logo" href="index.html">🌿 أسامة <span>عمرو</span></a>
-<div class="links"><a href="index.html">📚 خطة الكورس</a><a href="ranking.html">🏆 الترتيب</a><a href="exams.html">📝 الامتحانات</a><a href="admin.html" class="active">⚙️ لوحة التحكم</a></div></nav>
-<header class="hero"><h1>⚙️ لوحة التحكم</h1><p>ضيف رابط امتحان وحدد الساعة اللي يظهر فيها على الموقع، وبعدين اضغط «نشر على الموقع».</p></header>
-<main>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="logo">🌿</span> أسامة عمرو</a>
+  <div class="icon-btns"><a class="icon-btn" href="index.html" title="الموقع">🏠</a></div>
+</header>
+<div class="cover"></div>
+<div class="profile">
+  <div class="profile-head">
+    <div class="avatar">⚙️</div>
+    <div class="profile-info"><h1>لوحة التحكم</h1><p>ضيف رابط امتحان وحدد الساعة اللي يظهر فيها على الموقع، وبعدين اضغط «نشر على الموقع».</p></div>
+  </div>
+  <nav class="tabs"><a href="index.html">📚 خطة الكورس</a><a href="ranking.html">🏆 الترتيب والشهادات</a><a href="exams.html">📝 الامتحانات القادمة</a><a href="admin.html" class="active">⚙️ لوحة التحكم</a></nav>
+</div>
+<div class="layout"><main style="grid-column:1/-1">
 
 <div class="card">
   <h3 style="margin-bottom:10px">🔑 مفتاح النشر (مرة واحدة بس)</h3>
   <p class="small">عشان اللوحة تنشر على GitHub، محتاجة مفتاح من حسابك:
-  افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#7fd08f">صفحة إنشاء المفتاح</a>،
+  افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#5eead4">صفحة إنشاء المفتاح</a>،
   اختار Repository access: ‏Only select repositories واختار <b>osamaamr99.github.io</b>،
   ومن Permissions اختار Contents: ‏Read and write، وبعدين انسخ المفتاح وحطه هنا.
   المفتاح بيتحفظ في متصفحك إنت بس ومبيتبعتش لأي حد غير GitHub.</p>
@@ -31,7 +40,7 @@
   <input id="exam-title" placeholder="مثال: امتحان نهاية المستوى الأول">
   <label>رابط الامتحان</label>
   <input id="exam-url" placeholder="https://..." dir="ltr" style="text-align:left">
-  <div class="row">
+  <div class="row2">
     <div><label>الرابط يظهر على الموقع الساعة</label><input type="datetime-local" id="exam-show"></div>
     <div><label>ميعاد الامتحان نفسه (اختياري)</label><input type="datetime-local" id="exam-at"></div>
   </div>
@@ -48,7 +57,7 @@
   <p class="small" id="publish-status" style="margin-top:14px">أي تعديل هنا مش هيظهر للزوار غير لما تضغط نشر.</p>
 </div>
 
-</main>
+</main></div>
 <footer>أسامة عمرو © 2026</footer>
 <script>
 const REPO='osamaamr99/osamaamr99.github.io';
